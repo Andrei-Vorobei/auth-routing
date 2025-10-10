@@ -1,4 +1,4 @@
-import { request } from './tokens';
+import { request } from './request.js';
 
 export async function register(formData) {
   return await request('auth/register', { body: JSON.stringify(formData) });
