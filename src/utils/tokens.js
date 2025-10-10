@@ -1,6 +1,6 @@
 import { defaultOptions, host } from '@utils/constants.js';
 
-// Кастомная ошибка для ошибок с сервера
+// Кастомный класс для обработки ошибок ответа сервера
 class ServerError extends Error {
   constructor(message, statusCode) {
     super(message);
@@ -20,7 +20,7 @@ export async function checkResponse(response) {
   throw new ServerError(res.message, res.status);
 }
 
-// Функция отправки запроса без обновления токена
+// Функция отправки запроса
 export async function request(endpoint, options) {
   const response = await fetch(`${host}/api/${endpoint}`, {
     ...defaultOptions,
