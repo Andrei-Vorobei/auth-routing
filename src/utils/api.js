@@ -17,6 +17,7 @@ export async function logout() {
 }
 
 export const api = {
+  getUser,
   login,
   logout,
   register,
