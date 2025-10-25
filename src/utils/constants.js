@@ -1,4 +1,4 @@
-export const host = 'https://norma.nomoreparties.space';
+export const host = 'https://norma.education-services.ru';
 
 export const defaultOptions = {
   method: 'POST',
