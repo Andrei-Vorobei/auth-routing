@@ -1,14 +1,19 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+// import { useNavigate } from 'react-router';
 import { Link } from 'react-router-dom';
 
 import { useFormWithValidation } from '@hooks/use-form-with-validation';
+import { login } from '@services/user/actions.js';
+import { selectError, selectIsLoading } from '@services/user/slice.js';
 import { Input } from '@ui/input/input.jsx';
 
 export const Login = () => {
   const inputRef = useRef(null);
-
-  const [isLoading] = useState(false);
-  const [error] = useState(null);
+  const dispatch = useDispatch();
+  const isLoading = useSelector(selectIsLoading);
+  const error = useSelector(selectError);
+  // const navigate = useNavigate();
 
   useLayoutEffect(() => {
     if (inputRef.current) {
@@ -23,6 +28,7 @@ export const Login = () => {
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    dispatch(login(values));
   };
 
   return (

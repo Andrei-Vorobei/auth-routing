@@ -1,16 +1,30 @@
-import { useState } from 'react';
+// import Cookies from 'js-cookie';
+// import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+
+import { logout } from '@services/user/actions.js';
+import { selectIsLoading } from '@services/user/slice.js';
 
 export const Profile = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const isLoading = useSelector(selectIsLoading);
 
-  const [isLoading] = useState(false);
+  // useEffect(() => {
+  //   if (!Cookies.get('accessToken')) {
+  //     navigate('/login');
+  //   }
+  // }, []);
 
   const handleClick = () => {
     navigate('/');
   };
 
-  const handleLogout = () => {};
+  const handleLogout = () => {
+    dispatch(logout());
+    // navigate('/login');
+  };
 
   return (
     <>
