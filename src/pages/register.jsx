@@ -1,17 +1,14 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 
 import { useFormWithValidation } from '@hooks/use-form-with-validation';
 import { Input } from '@ui/input/input.jsx';
-import { api } from '@utils/api';
+import { useRegisterMutation } from '@utils/api';
 
 export const Register = () => {
   const inputRef = useRef(null);
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [response, setResponse] = useState(null);
-
+  const [register, { isLoading, error }] = useRegisterMutation();
   useLayoutEffect(() => {
     if (inputRef.current) {
       inputRef.current.focus();
@@ -26,20 +23,7 @@ export const Register = () => {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-
-    async function register() {
-      try {
-        setIsLoading(true);
-        const response = await api.register(values);
-        setResponse(response);
-      } catch (error) {
-        setError(error.message);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    register();
+    register(values);
   };
 
   return (
@@ -80,7 +64,7 @@ export const Register = () => {
         {isLoading ? 'Регистрация...' : 'Зарегистрироваться'}
       </button>
       {error && <span className="error">{`Ошибка: ${error}`}</span>}
-      {response && <span className="success">Вы успешно зарегистрировались!</span>}
+      {!error && <span className="success">Вы успешно зарегистрировались!</span>}
       <span>
         Уже есть аккаунт?&nbsp;
         <Link to={'/login'}>Войти</Link>

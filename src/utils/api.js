@@ -1,3 +1,4 @@
+import { createApi } from '@reduxjs/toolkit/query/react';
 import Cookies from 'js-cookie';
 
 import { request } from './request.js';
@@ -51,7 +52,10 @@ export async function fetchWithRefresh(endpoint, options) {
   try {
     return await request(endpoint, options);
   } catch (error) {
-    if (error.statusCode === 401 || error.statusCode === 403) {
+    if (
+      error.statusCode === 401 ||
+      (error.statusCode === 403 && localStorage.getItem('refreshToken'))
+    ) {
       const refreshData = await refreshToken();
 
       return request(endpoint, {
@@ -89,6 +93,60 @@ export async function baseQueryWithRefresh(args, _api, _extraOptions) {
   const data = await fetchWithRefresh(url, options);
   return { data };
 }
+
+export const authApi = createApi({
+  reducerPath: 'authApi',
+  baseQuery: baseQueryWithRefresh,
+  endpoints: (builder) => ({
+    login: builder.mutation({
+      query: (credentials) => ({
+        url: 'auth/login',
+        method: 'POST',
+        body: JSON.stringify(credentials),
+      }),
+      transformResponse: (response) => {
+        Cookies.set('accessToken', response.accessToken);
+        localStorage.setItem('refreshToken', response.refreshToken);
+        return response.user;
+      },
+    }),
+    register: builder.mutation({
+      query: (credentials) => ({
+        url: 'auth/register',
+        method: 'POST',
+        body: JSON.stringify(credentials),
+      }),
+      transformResponse: (response) => {
+        if (response.accessToken) {
+          Cookies.set('accessToken', response.accessToken);
+          localStorage.setItem('refreshToken', response.refreshToken);
+        }
+        return response.user;
+      },
+    }),
+    getUser: builder.query({
+      query: () => ({
+        url: 'auth/user',
+        method: 'GET',
+      }),
+      transformResponse: (response) => response.user,
+    }),
+    logout: builder.mutation({
+      query: () => ({
+        url: 'auth/logout',
+        method: 'POST',
+        body: JSON.stringify({ token: localStorage.getItem('refreshToken') }),
+      }),
+      transformResponse: () => {
+        Cookies.remove('accessToken');
+        localStorage.removeItem('refreshToken');
+        return null;
+      },
+    }),
+  }),
+});
+
+export const { useLoginMutation, useRegisterMutation, useLogoutMutation } = authApi;
 
 export const api = {
   getUser,

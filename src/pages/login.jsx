@@ -1,18 +1,19 @@
 import { useLayoutEffect, useRef } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+// import { useDispatch, useSelector } from 'react-redux';
 // import { useNavigate } from 'react-router';
 import { Link } from 'react-router-dom';
 
 import { useFormWithValidation } from '@hooks/use-form-with-validation';
-import { login } from '@services/user/actions.js';
-import { selectError, selectIsLoading } from '@services/user/slice.js';
+// import { login } from '@services/user/actions.js';
+// import { selectError, selectIsLoading } from '@services/user/slice.js';
 import { Input } from '@ui/input/input.jsx';
+import { useLoginMutation } from '@utils/api.js';
 
 export const Login = () => {
   const inputRef = useRef(null);
-  const dispatch = useDispatch();
-  const isLoading = useSelector(selectIsLoading);
-  const error = useSelector(selectError);
+  // const dispatch = useDispatch();
+  // const isLoading = useSelector(selectIsLoading);
+  // const error = useSelector(selectError);
   // const navigate = useNavigate();
 
   useLayoutEffect(() => {
@@ -20,6 +21,7 @@ export const Login = () => {
       inputRef.current.focus();
     }
   }, []);
+  const [login, { isLoading, error }] = useLoginMutation();
 
   const { values, handleChange, errors, isValid } = useFormWithValidation({
     email: '',
@@ -28,7 +30,7 @@ export const Login = () => {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    dispatch(login(values));
+    login(values);
   };
 
   return (

@@ -5,15 +5,13 @@ import { Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from '@components/protected-route/protected-route.jsx';
 import { Home, Login, Profile, Register } from '@pages/';
 import { checkUserAuth } from '@services/user/actions.js';
-import { isTokenExists } from '@utils/tokens.js';
+// import { isTokenExists } from '@utils/tokens.js';
 
 export const App = () => {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    if (isTokenExists()) {
-      dispatch(checkUserAuth());
-    }
+    dispatch(checkUserAuth());
   }, [dispatch]);
 
   return (

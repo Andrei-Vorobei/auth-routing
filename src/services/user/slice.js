@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-import { login, getUser, logout } from './actions.js';
+import { authApi } from '@utils/api.js';
 
 const initialState = {
   user: null,
@@ -28,37 +28,51 @@ export const userSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(login.fulfilled, (state, action) => {
-        state.isLoading = false;
+      .addMatcher(authApi.endpoints.login.matchFulfilled, (state, action) => {
         state.user = action.payload;
-        state.error = null;
         state.isAuthChecked = true;
       })
-      .addCase(getUser.fulfilled, (state, action) => {
-        state.isLoading = false;
+      .addMatcher(authApi.endpoints.register.matchFulfilled, (state, action) => {
         state.user = action.payload;
-        state.error = null;
         state.isAuthChecked = true;
       })
-      .addCase(logout.fulfilled, (state) => {
-        state.isLoading = false;
+      .addMatcher(authApi.endpoints.getUser.matchFulfilled, (state, action) => {
+        state.user = action.payload;
+      })
+      .addMatcher(authApi.endpoints.logout.matchFulfilled, (state) => {
         state.user = null;
-        state.error = null;
-      })
-      .addMatcher(
-        (action) => action.type.endsWith('/pending'),
-        (state) => {
-          state.isLoading = true;
-          state.error = null;
-        }
-      )
-      .addMatcher(
-        (action) => action.type.endsWith('/rejected'),
-        (state, action) => {
-          state.isLoading = false;
-          state.error = action.error.message;
-        }
-      );
+      });
+    // .addCase(login.fulfilled, (state, action) => {
+    //   state.isLoading = false;
+    //   state.user = action.payload;
+    //   state.error = null;
+    //   state.isAuthChecked = true;
+    // })
+    // .addCase(getUser.fulfilled, (state, action) => {
+    //   state.isLoading = false;
+    //   state.user = action.payload;
+    //   state.error = null;
+    //   state.isAuthChecked = true;
+    // })
+    // .addCase(logout.fulfilled, (state) => {
+    //   state.isLoading = false;
+    //   state.user = null;
+    //   state.error = null;
+    // })
+    // .addMatcher(
+    //   (action) => action.type.endsWith('/pending'),
+    //   (state) => {
+    //     state.isLoading = true;
+    //     state.error = null;
+    //   }
+    // )
+    // .addMatcher(
+    //   (action) => action.type.endsWith('/rejected'),
+    //   (state, action) => {
+    //     state.isLoading = false;
+    //     state.error = action.error.message;
+    //   }
+    // );
   },
 });
 
